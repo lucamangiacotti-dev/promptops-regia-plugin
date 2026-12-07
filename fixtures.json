@@ -1,0 +1,70 @@
+{
+  "config": { "titleFormat": true, "laneOrder": "Shop, Website", "notifications": true, "animations": true },
+  "workspace": {
+    "folders": [
+      { "id": "f-shop", "name": "Shop", "color": "#f59e0b" },
+      { "id": "f-web", "name": "Website", "color": "#6366f1" },
+      { "id": "f-mob", "name": "Mobile", "color": "#10b981" }
+    ],
+    "workspaces": [
+      { "id": "w-shop", "name": "shop-api", "folderId": "f-shop" },
+      { "id": "w-pay", "name": "payments", "folderId": "f-shop" },
+      { "id": "w-web", "name": "website", "folderId": "f-web" },
+      { "id": "w-app", "name": "app", "folderId": "f-mob" },
+      { "id": "w-lab", "name": "lab", "folderId": null }
+    ],
+    "sessions": [
+      { "id": "s1", "name": "🔴 Shop · Checkout with coupons · ⏰ 07/12 17:00", "provider": "claude-code-cli", "status": "waiting", "standby": false, "workspaceId": "w-shop", "folderId": null, "pending": 1,
+        "agents": [{ "id": "main", "name": "Checkout", "provider": "claude-code-cli", "status": "waiting", "isMain": true },
+                   { "id": "a1", "name": "Tests", "provider": "codex", "status": "working", "isMain": false }] },
+      { "id": "s2", "name": "🟡 Shop · Refund emails", "provider": "codex", "status": "working", "standby": false, "workspaceId": "w-shop", "folderId": null, "pending": 0,
+        "agents": [{ "id": "main", "name": "Refunds", "provider": "codex", "status": "working", "isMain": true },
+                   { "id": "a2", "name": "Templates", "provider": "codex", "status": "working", "isMain": false }] },
+      { "id": "s6", "name": "🟠 Shop · Stripe webhook retries · ⏰ 09/12", "provider": "claude-code-cli", "status": "waiting", "standby": false, "workspaceId": "w-pay", "folderId": null, "pending": 1,
+        "agents": [{ "id": "main", "name": "Webhooks", "provider": "claude-code-cli", "status": "waiting", "isMain": true }] },
+      { "id": "s7", "name": "🟠 Website · Pricing table · ⏰ 08/12 12:00", "provider": "claude-code-cli", "status": "waiting", "standby": false, "workspaceId": "w-web", "folderId": null, "pending": 2,
+        "agents": [{ "id": "main", "name": "Pricing", "provider": "claude-code-cli", "status": "waiting", "isMain": true }] },
+      { "id": "s3", "name": "Landing page copy", "provider": "gemini-cli", "status": "working", "standby": false, "workspaceId": "w-web", "folderId": null, "pending": 0,
+        "agents": [{ "id": "main", "name": "Landing", "provider": "gemini-cli", "status": "working", "isMain": true },
+                   { "id": "a3", "name": "Translator", "provider": "claude-code-cli", "status": "waiting", "isMain": false }] },
+      { "id": "s4", "name": "Blog migration", "provider": "claude-code-cli", "status": "standby", "standby": true, "workspaceId": "w-web", "folderId": null, "pending": 0,
+        "agents": [{ "id": "main", "name": "Blog", "provider": "claude-code-cli", "status": "standby", "isMain": true }] },
+      { "id": "s8", "name": "⚪ Mobile · Dark mode icons", "provider": "grok", "status": "working", "standby": false, "workspaceId": "w-app", "folderId": null, "pending": 0,
+        "agents": [{ "id": "main", "name": "Icons", "provider": "grok", "status": "working", "isMain": true },
+                   { "id": "a4", "name": "Sprites", "provider": "grok", "status": "working", "isMain": false },
+                   { "id": "a5", "name": "Review", "provider": "claude-code-cli", "status": "idle", "isMain": false }] },
+      { "id": "s9", "name": "Push notifications", "provider": "kimi", "status": "idle", "standby": false, "workspaceId": "w-app", "folderId": null, "pending": 0,
+        "agents": [{ "id": "main", "name": "Push", "provider": "kimi", "status": "idle", "isMain": true }] },
+      { "id": "s5", "name": "Scratch", "provider": "codex", "status": "error", "standby": false, "workspaceId": "w-lab", "folderId": null, "pending": 0,
+        "agents": [{ "id": "main", "name": "Scratch", "provider": "codex", "status": "error", "isMain": true }] },
+      { "id": "s10", "name": "Old spike", "provider": "codex", "status": "off", "standby": false, "workspaceId": "w-lab", "folderId": null, "pending": 0, "agents": [] }
+    ],
+    "takenAt": "2026-12-07T15:00:00.000Z"
+  },
+  "questions": [
+    { "id": "q-s1-1", "sessionId": "s1", "agentId": "main", "kind": "question", "header": "Coupons",
+      "question": "When a coupon meets a sale price, what happens?",
+      "options": [
+        { "label": "The best discount wins (Recommended)", "description": "One discount per item, the larger one. Simplest to explain at checkout." },
+        { "label": "They stack", "description": "Coupon applied on top of the sale price." },
+        { "label": "Coupons only on full-price items", "description": "Sale items ignore coupons." }
+      ],
+      "multiSelect": false, "since": "2026-12-07T14:48:00.000Z" },
+    { "id": "q-s6-1", "sessionId": "s6", "agentId": "main", "kind": "permission", "header": "Bash",
+      "question": "Permission to use Bash", "options": [], "multiSelect": false, "since": "2026-12-07T14:55:00.000Z" },
+    { "id": "q-s7-1", "sessionId": "s7", "agentId": "main", "kind": "question", "header": "Plan names",
+      "question": "Which names do the three plans get?",
+      "options": [
+        { "label": "Starter, Pro, Team (Recommended)", "description": "Matches the names already used in the app." },
+        { "label": "Basic, Plus, Business", "description": "" }
+      ],
+      "multiSelect": false, "since": "2026-12-07T14:30:00.000Z" },
+    { "id": "q-s7-2", "sessionId": "s7", "agentId": "main", "kind": "question", "header": "Discounts",
+      "question": "Which billing periods show a discount?",
+      "options": [
+        { "label": "Annual", "description": "2 months free" },
+        { "label": "Quarterly", "description": "5% off" }
+      ],
+      "multiSelect": true, "since": "2026-12-07T14:30:00.000Z" }
+  ]
+}

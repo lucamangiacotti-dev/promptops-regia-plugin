@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "cryptosecco.regia",
+  "name": "Regia",
+  "version": "0.2.1",
+  "category": "pages",
+  "description": "A control room for your agents, at the top of the session sidebar: who hands work to whom, what waits on you (with the agents' questions and their options), the queue by project and priority, recent status changes, and an office with a room per folder. Read-only: a click on an option copies it and opens the session, nothing is sent to an agent.",
+  "repository": "https://github.com/cryptosecco/promptops-regia-plugin",
+  "minAppVersion": "2.2.11",
+  "entry": "dist/plugin.js",
+  "permissions": [
+    "sessions:read",
+    "sessions:questions",
+    "storage",
+    "notify"
+  ],
+  "config": {
+    "fields": [
+      {
+        "key": "titleFormat",
+        "type": "boolean",
+        "label": "Read priority, project and deadline from session names (🔴 Project · what to do · ⏰ 24/12 17:00)",
+        "default": true
+      },
+      {
+        "key": "laneOrder",
+        "type": "text",
+        "label": "Folder order in the Queue, names separated by commas (others follow alphabetically)"
+      },
+      {
+        "key": "notifications",
+        "type": "boolean",
+        "label": "Notify when something new waits on you",
+        "default": true
+      },
+      {
+        "key": "animations",
+        "type": "boolean",
+        "label": "Animations (they always stop when the system asks for reduced motion)",
+        "default": true
+      }
+    ]
+  },
+  "contributes": {
+    "pages": [
+      {
+        "id": "regia",
+        "title": "Regia",
+        "icon": "ti-gauge",
+        "place": "sidebar",
+        "ui": "html"
+      }
+    ]
+  }
+}
