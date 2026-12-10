@@ -147,7 +147,7 @@ html.light .pfp .cart .marchio.m-grok img { filter: invert(1); }
 .stat .marchio { --m: 13px; }
 .tab-n b.sale { animation: sale 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
 .tab-n b.scende { animation: scende 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
-@keyframes sale { from { transform: translateY(5px); opacity: 0.2; filter: drop-shadow(0 0 5px var(--c)); } }
+@keyframes sale { from { transform: translateY(5px); opacity: 0.2; } }
 @keyframes scende { from { transform: translateY(-5px); opacity: 0.2; } }
 
 /* Da dove arrivano i dati, e gli avvisi */
@@ -172,6 +172,12 @@ html.light .pfp .cart .marchio.m-grok img { filter: invert(1); }
 .testa .fonti { padding: 6px 12px 8px; }
 /* Un dato dell'ultimo file di stato, che ora è fermo: resta, spento, col suo cartellino. */
 .non-agg { color: var(--rosso); font-size: 11px; white-space: nowrap; }
+/* Chi vive su un server Orca abbinato: i due ripiani accanto al nome, nel colore di chi li porta. */
+.su-server { display: inline-block; width: 1em; height: 1em; margin-right: 0.4em; vertical-align: -0.12em; color: var(--c, var(--menta2)); flex: none; }
+.su-server svg, svg.su-server { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; overflow: visible; }
+.su-server svg { display: block; width: 100%; height: 100%; }
+svg.su-server { color: var(--c, var(--menta2)); }
+.avatar .srv-m > rect { fill: var(--sup); stroke: var(--c, var(--menta2)); stroke-width: 1; }
 .stat .non-agg { justify-self: start; border: 1px dashed var(--rosso); padding: 0 6px; margin-bottom: 2px; }
 .stat.vecchia .v, .stat.vecchia .barra-v, .stat.vecchia .seg { opacity: 0.55; }
 .stat.vecchia .conto { text-decoration: line-through; }
@@ -213,6 +219,13 @@ h2 small.num { margin-left: auto; color: var(--testo); font-weight: 600; font-si
 
 /* Stato: sempre un segno e una parola, mai solo il colore. */
 .segno { color: var(--c, var(--tenue)); flex: none; display: inline-block; min-width: 1ch; text-align: center; }
+/* Chi lavora ha il segno che gira (/ - \\ |): quattro righe una sotto l'altra, viste una alla volta da una
+   finestrella alta una riga, che scattano con transform. Niente timer che riscrive il testo. Da fermo resta
+   il segno scritto nell'HTML. */
+.gira { line-height: 1.25; height: 1.25em; overflow: hidden; vertical-align: bottom; }
+.gira::before { content: "/\\A-\\A\\\\\\A|"; white-space: pre; display: block; animation: gira 0.56s linear infinite; }
+/* Gli scatti sono scritti nei fotogrammi, non con steps(): con steps() WebKit anima sul filo principale, a ogni fotogramma. */
+@keyframes gira { 0%, 24.99% { transform: translateY(0); } 25%, 49.99% { transform: translateY(-25%); } 50%, 74.99% { transform: translateY(-50%); } 75%, 100% { transform: translateY(-75%); } }
 .stato { display: inline-flex; align-items: baseline; gap: 6px; font-size: 11.5px; color: var(--c); white-space: nowrap; }
 .stato.lavoro { --c: var(--blu); } .stato.aspetta { --c: var(--ambra); } .stato.finito { --c: var(--verde); }
 .stato.errore { --c: var(--rosso); } .stato.fermo, .stato.previsto { --c: var(--menta2); }
@@ -242,6 +255,7 @@ h2 small.num { margin-left: auto; color: var(--testo); font-weight: 600; font-si
 /* Icone: tratto a 1.6 con gli angoli vivi, del colore di chi le porta. Le parti piene hanno la classe «p». */
 .ico { width: 18px; height: 18px; flex: none; color: var(--c, var(--menta2)); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: square; stroke-linejoin: miter; overflow: visible; }
 .ico .p { fill: currentColor; stroke: none; }
+.ico .sigla { fill: currentColor; stroke: none; font: 700 11px var(--mono); letter-spacing: 0; }
 .vivo { color: var(--c); }
 
 /* Foto profilo: un riquadro con la cornice del colore di stato e il cartellino sotto. La mascotte di un
@@ -330,8 +344,17 @@ h2 small.num { margin-left: auto; color: var(--testo); font-weight: 600; font-si
 .figlio .stelo { fill: none; stroke: var(--c); stroke-width: 1.2; }
 .figlio .pip { fill: var(--c); stroke: var(--sup); stroke-width: 1; }
 .figlio .presa { fill: transparent; stroke: none; }
-.figlio.c-lavoro .stelo { stroke-dasharray: 2.5 2; animation: scorre-stelo 0.5s linear infinite; }
-.figlio.c-lavoro .pip { animation: batte 1.5s ease-in-out infinite; }
+/* Chi lavora: il nodino pieno che pulsa, il suo alone e i trattini sul filo sono nello strato dei fili
+   (.figlio-v, tre strati mossi con transform e opacity); nell'SVG restano il contorno e il posto per il mouse.
+   Mentre nasce, si spegne o esce è ancora tutto nell'SVG, per quell'attimo. */
+.figlio.c-lavoro .stelo { stroke-dasharray: 2.5 2; }
+.figlio.c-lavoro:not(.nasce, .spegne, .esce) .stelo { stroke: none; }
+.figlio.c-lavoro:not(.nasce, .spegne, .esce) .pip { fill: none; }
+.figlio-v { --c: var(--blu); --per: 4.5; --on: 2.5; --tr: 1.2; --alone: 0; --passo: 0.5s; --pieno: var(--c); }
+.strato .lume, .strato .pip-v { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(10 * var(--u)); height: calc(10 * var(--u)); }
+.strato .tondo { border-radius: 50%; }
+.pip-v { background: var(--c); animation: batte 1.5s ease-in-out infinite; }
+.lume { box-shadow: 0 0 calc(5 * var(--u)) var(--c); animation: lume 1.5s ease-in-out infinite; }
 .figlio.c-aspetta .pip { filter: drop-shadow(0 0 3px var(--c)); }
 .figlio.c-finito, .figlio.c-fermo { opacity: 0.5; }
 .figlio.c-finito .pip, .figlio.c-fermo .pip { fill: var(--sup); stroke: var(--c); stroke-width: 1.4; }
@@ -341,37 +364,67 @@ h2 small.num { margin-left: auto; color: var(--testo); font-weight: 600; font-si
 .figlio.spegne { animation: spegne 1.2s ease-out both; }
 .figlio.esce { animation: esce 1.2s ease-out both; pointer-events: none; }
 .figli-piu { font: 600 9.5px var(--mono); fill: var(--tenue); pointer-events: auto; }
-@keyframes scorre-stelo { to { stroke-dashoffset: -4.5; } }
-@keyframes batte { 0%, 100% { opacity: 1; filter: drop-shadow(0 0 4px var(--c)); } 50% { opacity: 0.45; filter: drop-shadow(0 0 0 var(--c)); } }
+@keyframes batte { 50% { opacity: 0.45; } }
+@keyframes lume { 50% { opacity: 0; } }
 @keyframes nasce { from { opacity: 0; transform: translateY(-7px) scale(0.2); } }
-@keyframes spegne { from { opacity: 1; filter: drop-shadow(0 0 5px var(--c)); } to { opacity: 0.5; } }
+@keyframes spegne { from { opacity: 1; } to { opacity: 0.5; } }
 @keyframes esce { from { opacity: 0.9; } to { opacity: 0; transform: translateY(4px) scale(0.5); } }
 .pip-l { width: 8px; height: 8px; background: var(--c); display: inline-block; flex: none; }
 .pip-l.tondo { border-radius: 50%; }
 .nome-figlio { color: var(--testo); font-weight: 700; }
 
 /* I fili: niente frecce. Sono trattini che scorrono da chi passa il lavoro a chi lo riceve, e una luce
-   li accende mentre passa (il bagliore è del colore di stato). --giro è il tempo di un passaggio della
-   luce, --passo quello di un trattino, --alone il bagliore: v1, v2, v3 crescono coi messaggi di oggi. */
+   li percorre (il bagliore è del colore di stato). --giro è il tempo di un passaggio della luce, --passo
+   quello di un trattino, --alone il bagliore: v1, v2, v3 crescono coi messaggi di oggi.
+   Stanno in uno strato a sé (.strato) sotto il disegno, grande quanto lui: i fili fermi in un SVG, quelli
+   accesi in HTML (viste.js: filoAcceso). --u è un'unità del disegno in pixel (--w è quante ce ne stanno
+   nella larghezza), e le misure di ogni pezzo arrivano da regia.js come variabili (--x, --y, --l…).
+   Un filo acceso non ridisegna la pagina: i trattini e la luce sono due strati dipinti una volta sola,
+   che scorrono con transform dentro la striscia che li ritaglia. Niente maschere e niente filtri: una
+   maschera SVG animata si ridisegnava per intero, in software, a ogni fotogramma. */
+.diagramma, .mappa { position: relative; }
+.diagramma > svg, .mappa > svg { position: relative; z-index: 1; }
+.strato { position: absolute; inset: 10px 6px 6px; z-index: 0; container-type: inline-size; pointer-events: none; --u: calc(100cqw / var(--w, 340)); }
+.mappa > .strato { inset: 0; } .strato.sopra { z-index: 2; }
+.diagramma .strato > svg { position: absolute; inset: 0; height: 100%; }
+/* Un filo acceso ha le classi di stato (vivo, aspetta…) che altrove hanno un pallino davanti: qui no. */
+.strato .flusso::before, .strato .flusso::after { content: none; }
 .flusso { --c: var(--riga); }
 .flusso.vivo { --c: var(--blu); } .flusso.aspetta { --c: var(--ambra); }
 .flusso.finito { --c: var(--verde); } .flusso.errore { --c: var(--rosso); }
 .flusso, .arco-testo { pointer-events: none; }
 .arco-testo.sensibile { pointer-events: auto; }
-.arco, .luce, .trattini { fill: none; }
-.arco { stroke: var(--c); stroke-width: 1.2; stroke-dasharray: 7 5; }
+.arco { fill: none; stroke: var(--c); stroke-width: 1.2; stroke-dasharray: 7 5; }
 .flusso.tratto .arco { stroke-dasharray: 1.5 4.5; }
 .capo { fill: var(--c); }
-.mosso { --tr: 2.6px; --passo: 0.8s; --giro: 2.6s; --alone: 5px; filter: drop-shadow(0 0 var(--alone) var(--c)); }
-.mosso.v0 { --tr: 1.6px; --passo: 1.5s; --giro: 4.4s; --alone: 3.5px; }
-.mosso.v2 { --passo: 0.55s; --giro: 2s; --alone: 6.5px; }
-.mosso.v3 { --passo: 0.36s; --giro: 1.5s; --alone: 8px; }
-.mosso .arco { stroke-width: 6; stroke-dasharray: none; opacity: 0.72; }
-.mosso .capo { display: none; }
-.trattini { stroke: #fff; stroke-width: var(--tr); stroke-dasharray: 7 5; animation: scorre var(--passo) linear infinite; }
-.luce { stroke: color-mix(in srgb, var(--c) 35%, var(--lume)); stroke-width: 6; stroke-dasharray: 22 78; animation: luce var(--giro) linear infinite; }
-@keyframes scorre { to { stroke-dashoffset: -12; } }
-@keyframes luce { from { stroke-dashoffset: 22; } to { stroke-dashoffset: -78; } }
+.mosso { --per: 12; --on: 7; --tr: 2.6; --passo: 0.8s; --giro: 2.6s; --alone: 5; --pieno: color-mix(in srgb, var(--c) 72%, transparent); }
+.mosso.v0 { --tr: 1.6; --passo: 1.5s; --giro: 4.4s; --alone: 3.5; }
+.mosso.v2 { --passo: 0.55s; --giro: 2s; --alone: 6.5; }
+.mosso.v3 { --passo: 0.36s; --giro: 1.5s; --alone: 8; }
+/* La striscia di un tratto dritto: parte da (--x, --y), è lunga --l e girata di --a gradi; è alta quanto il
+   trattino più il bagliore sopra e sotto, e ritaglia quello che ci scorre dentro. */
+.pezzo { --alta: calc(var(--tr) + 2 * var(--alone)); position: absolute; left: calc(var(--x) * var(--u)); top: calc((var(--y) - var(--alta) / 2) * var(--u)); width: calc(var(--l) * var(--u)); height: calc(var(--alta) * var(--u)); transform-origin: 0 50%; transform: rotate(calc(var(--a) * 1deg)); overflow: hidden; }
+.pezzo > i { position: absolute; top: 0; bottom: 0; }
+/* I trattini (7 pieni, 5 vuoti), ognuno col suo bagliore; --o è dove riprendono dopo i tratti prima. */
+.trattini {
+  left: calc((0 - var(--per) - var(--o)) * var(--u)); right: calc(-1 * var(--per) * var(--u));
+  background:
+    repeating-linear-gradient(90deg, var(--pieno) 0 calc(var(--on) * var(--u)), transparent calc(var(--on) * var(--u)) calc(var(--per) * var(--u))) 0 50% / 100% calc(var(--tr) * var(--u)) no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--c) 30%, transparent), transparent) calc(-2.5 * var(--u)) 50% / calc(12 * var(--u)) 100% repeat-x;
+  animation: scorre var(--passo) linear infinite;
+}
+/* La luce: lunga 26, una ogni 118; --p è dove riprende dopo i tratti prima. */
+.luce {
+  left: calc((-118 - var(--p)) * var(--u)); right: calc(-118 * var(--u));
+  background:
+    repeating-linear-gradient(90deg, var(--lampo) 0 calc(26 * var(--u)), transparent calc(26 * var(--u)) calc(118 * var(--u))) 0 50% / 100% calc(var(--tr) * var(--u)) no-repeat,
+    radial-gradient(ellipse calc(17 * var(--u)) 50% at calc(13 * var(--u)) 50%, color-mix(in srgb, var(--c) 34%, transparent), transparent) 0 50% / calc(118 * var(--u)) 100% repeat-x;
+  --lampo: color-mix(in srgb, var(--c) 35%, var(--lume));
+  animation: luce var(--giro) linear infinite;
+}
+.strato i.capo { display: none; position: absolute; left: calc((var(--x) - 2.5) * var(--u)); top: calc((var(--y) - 2.5) * var(--u)); width: calc(5 * var(--u)); height: calc(5 * var(--u)); background: var(--c); }
+@keyframes scorre { to { transform: translateX(calc(var(--per) * var(--u))); } }
+@keyframes luce { to { transform: translateX(calc(118 * var(--u))); } }
 .arco-testo { font: 600 9.5px var(--mono); fill: var(--testo); paint-order: stroke; stroke: var(--sup); stroke-width: 4px; stroke-linejoin: round; }
 .arco-testo.aspetta { fill: var(--ambra); } .arco-testo.vivo { fill: var(--blu); } .arco-testo.muto { fill: var(--tenue); font-weight: 400; }
 
@@ -663,12 +716,19 @@ h2 small.num { margin-left: auto; color: var(--testo); font-weight: 600; font-si
 .avatar .tavolo { fill: var(--sopra); stroke: var(--riga); stroke-width: 1; }
 .avatar .schermo { fill: var(--riga); }
 .avatar.c-lavoro .schermo { fill: var(--blu); filter: drop-shadow(0 0 3px var(--blu)); }
-.avatar .batte { fill: var(--blu); animation: batte-t 0.9s steps(1) infinite; }
-.avatar .batte.b1 { animation-delay: 0.3s; } .avatar .batte.b2 { animation-delay: 0.6s; }
+/* I tre tasti di chi scrive, la nuvoletta di chi aspetta e i pallini dei sub-agenti al lavoro si muovono nello
+   strato sopra la mappa (.batte-v, .nuvola-v, .sub-v: viste.js, avatarVivo), con transform e opacity. Qui nell'SVG
+   i loro gemelli sono fermi, e nascosti finché l'avatar non sta entrando o uscendo e ha lo stato aggiornato. */
+.avatar .batte { fill: var(--blu); }
+.avatar:not(.entra, .entra-s, .esce, .stato-vecchio) .batte, .avatar.c-aspetta:not(.entra, .entra-s, .esce, .stato-vecchio) .nuvola, .avatar:not(.entra, .entra-s, .esce, .stato-vecchio) .subs:not(.vecchi) circle { visibility: hidden; }
+.strato .batte-v, .strato .nuvola-v, .strato .sub-v { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); }
+.strato .batte-v { width: calc(2.5 * var(--u)); height: calc(2.5 * var(--u)); background: var(--blu); animation: batte-t 0.9s linear infinite; }
+.strato .batte-v.b1 { animation-delay: 0.3s; } .strato .batte-v.b2 { animation-delay: 0.6s; }
+.strato .nuvola-v { width: calc(12 * var(--u)); height: calc(12 * var(--u)); background: var(--ambra); outline: calc(1 * var(--u)) solid var(--sup); outline-offset: calc(-0.5 * var(--u)); color: var(--inchiostro); font: 700 calc(10 * var(--u)) / calc(12 * var(--u)) var(--mono); text-align: center; animation: dondola 1.6s ease-in-out infinite; }
+.strato .sub-v { width: calc(5.6 * var(--u)); height: calc(5.6 * var(--u)); border-radius: 50%; background: var(--blu); outline: calc(1 * var(--u)) solid var(--sup); outline-offset: calc(-0.5 * var(--u)); box-shadow: 0 0 calc(4 * var(--u)) var(--blu); animation: batte 1.5s ease-in-out infinite; }
 .avatar .nuvola rect { fill: var(--c); stroke: var(--sup); stroke-width: 1; }
 .avatar .nuvola text { font: 700 10px var(--mono); fill: var(--inchiostro); }
-.avatar.c-aspetta .nuvola { animation: dondola 1.6s ease-in-out infinite; }
-.avatar .subs circle { fill: var(--blu); stroke: var(--sup); stroke-width: 1; animation: batte 1.5s ease-in-out infinite; }
+.avatar .subs circle { fill: var(--blu); stroke: var(--sup); stroke-width: 1; }
 .avatar .subs text { font: 600 7.5px var(--mono); fill: var(--blu); }
 .avatar .chi { font: 400 8px var(--mono); fill: var(--tenue); }
 .avatar.viva .chi { fill: var(--testo); }
@@ -679,16 +739,21 @@ h2 small.num { margin-left: auto; color: var(--testo); font-weight: 600; font-si
 .avatar:focus-visible { outline: 1.5px solid var(--testo); outline-offset: 2px; }
 .avatar.entra { animation: entra 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .avatar.esce { animation: esce-a 1.2s ease-in both; pointer-events: none; }
-@keyframes batte-t { 0%, 100% { opacity: 0.25; } 33% { opacity: 1; } }
-@keyframes dondola { 50% { transform: translateY(-2px); } }
+/* A scatti, ma scritti nei fotogrammi e non con steps(), che WebKit anima sul filo principale. */
+@keyframes batte-t { 0%, 32.99% { opacity: 0.25; } 33%, 100% { opacity: 1; } }
+@keyframes dondola { 50% { transform: translateY(calc(-2 * var(--u))); } }
 @keyframes entra { from { opacity: 0; transform: translateY(26px); } }
 @keyframes esce-a { to { opacity: 0; transform: translateY(26px); } }
 /* I messaggi: una scia appena visibile tra i due avatar, e una luce che la percorre. */
 .impulso { --c: var(--blu); pointer-events: none; }
 .impulso.aspetta { --c: var(--ambra); }
 .impulso .scia { fill: none; stroke: var(--c); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.35; }
-.impulso .luce-m { fill: none; stroke: color-mix(in srgb, var(--c) 55%, var(--lume)); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 5 95; animation: impulso 2.2s linear infinite; filter: drop-shadow(0 0 3px var(--c)); }
-@keyframes impulso { from { stroke-dashoffset: 5; } to { stroke-dashoffset: -95; } }
+/* La luce è nello strato sopra la mappa (viste.js: mappa): un punto col suo alone, che corre da un capo all'altro
+   della striscia con transform e basta. */
+.impulso-v { --c: var(--blu); --tr: 3; --alone: 4; }
+.impulso-v.aspetta { --c: var(--ambra); }
+.impulso-v > .punto { top: calc(var(--alone) * var(--u)); bottom: calc(var(--alone) * var(--u)); left: 0; width: calc(var(--l) * 0.05 * var(--u)); border-radius: calc(1.5 * var(--u)); background: color-mix(in srgb, var(--c) 55%, var(--lume)); box-shadow: 0 0 calc(3 * var(--u)) var(--c); animation: impulso 2.2s linear infinite; }
+@keyframes impulso { from { transform: translateX(-100%); } to { transform: translateX(calc(var(--l) * var(--u))); } }
 .mappa-legenda { margin: 10px 0 0; font-size: 11.5px; gap: 2px 14px; }
 .pip-l.vuoto { background: none; border: 1px dashed var(--c); }
 /* La scheda dell'avatar scelto: resta in vista in fondo mentre si scorre la mappa. Non è una finestra sopra il resto. */
@@ -751,9 +816,9 @@ h2 + .zona { border-top: 0; padding-top: 0; }
 .piede { position: sticky; bottom: 0; z-index: 4; display: flex; gap: 10px; align-items: center; padding: 6px 12px 8px; font-size: 11.5px; background: var(--fondo); }
 .piede .scr { flex: 1; min-width: 0; background: var(--riga-piede); padding: 2px 8px; color: var(--menta); display: flex; align-items: center; gap: 0.6ch; white-space: nowrap; }
 .piede .scr span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.piede .scr i { flex: none; width: 7px; height: 13px; background: var(--menta); animation: lamp 1s steps(1) infinite; }
+.piede .scr i { flex: none; width: 7px; height: 13px; background: var(--menta); animation: lamp 1s linear infinite; }
 .piede .orol { color: var(--tenue); font-variant-numeric: tabular-nums; }
-@keyframes lamp { 50% { opacity: 0; } }
+@keyframes lamp { 0%, 49.99% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
 /* ---------- La gerarchia visiva ----------
    Quattro regole, per tutte le viste:
@@ -998,15 +1063,20 @@ html.light .scheda-prova.acceso { box-shadow: 0 0 0 1px var(--menta) inset, 0 -8
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
   /* I fili si fermano: restano i trattini col loro colore, pieno, e il quadratino su chi riceve. */
-  .luce { display: none; } .mosso .arco { opacity: 1; } .mosso .capo { display: inline; }
+  .luce { display: none; } .mosso { --pieno: var(--c); } .strato i.capo { display: block; }
   /* Nella mappa: niente luce che corre (resta la scia), tasti e sub-agenti fermi e accesi. */
-  .impulso .luce-m { display: none; } .impulso .scia { opacity: 0.7; }
+  .impulso-v { display: none; } .impulso .scia { opacity: 0.7; }
+  .lume, .gira::before { display: none; }
   .carta:hover { transform: none; }
 }
 /* Lo stesso quando le animazioni sono spente nelle impostazioni del plugin: regia.js mette \`fermo\` sulla pagina. */
 html.fermo * { animation: none !important; transition: none !important; }
-html.fermo .luce { display: none; } html.fermo .mosso .arco { opacity: 1; } html.fermo .mosso .capo { display: inline; }
+html.fermo .luce { display: none; } html.fermo .mosso { --pieno: var(--c); } html.fermo .strato i.capo { display: block; }
 html.fermo .carta:hover { transform: none; }
+html.fermo .impulso-v, html.fermo .lume, html.fermo .gira::before { display: none; } html.fermo .impulso .scia { opacity: 0.7; }
+/* A pagina nascosta (un'altra scheda, la finestra ridotta, lo schermo spento) non si muove niente: regia.js mette
+   \`nascosta\` sulla pagina e ferma anche i suoi timer; al ritorno tutto riprende da dov'era. */
+html.nascosta *, html.nascosta *::before, html.nascosta *::after { animation-play-state: paused !important; }
 
 /* ---------- La finestra di contesto ----------
    Tre posti, gli stessi colori: sotto il 60% menta, dal 60 ambra, dall'80 rosso.
@@ -1828,13 +1898,32 @@ function tracciato(d) {
   const l = Math.hypot(fx - px, fy - py) || 1
   const r = (v) => Math.round(v * 10) / 10
   const lungo = punti.slice(1).reduce((t, p, i) => t + Math.hypot(p[0] - punti[i][0], p[1] - punti[i][1]), 0)
-  return { x: r(Math.min(...xs) - 8), y: r(Math.min(...ys) - 8), w: r(Math.max(...xs) - Math.min(...xs) + 16), h: r(Math.max(...ys) - Math.min(...ys) + 16), lungo, capo: [r(fx - ((fx - px) / l) * 3), r(fy - ((fy - py) / l) * 3)] }
+  return { punti, lungo, capo: [r(fx - ((fx - px) / l) * 3), r(fy - ((fy - py) / l) * 3)] }
+}
+// Un trattino ogni 12 (7 pieno, 5 vuoto); la luce è lunga 26 e ripassa ogni 118 (in unità del disegno) su ogni
+// filo, corto o lungo: così va alla stessa velocità dappertutto.
+const TRATTINO = 12, LUCE = 26, GIRO = 118
+/**
+ * Un filo acceso, fuori dall'SVG: una striscia HTML per ogni tratto dritto, girata lungo il tratto. Dentro, i
+ * trattini e la luce sono due strati che scorrono con \`transform\` e basta, così li muove il compositore e la
+ * pagina non si ridisegna a ogni fotogramma (una maschera SVG animata costava più di un core intero).
+ * La misura di ogni striscia sta in \`data-g\` (x, y, lunghezza, angolo in gradi, e da dove riprendono trattini
+ * e luce dopo i tratti prima): regia.js la passa al CSS come variabili, perché la pagina non ammette \`style=\`.
+ */
+function filoAcceso(t, classe) {
+  const r = (v) => Math.round(v * 10) / 10
+  let fatto = 0
+  const pezzi = t.punti.slice(1).map(([x, y], i) => {
+    const [x0, y0] = t.punti[i], l = Math.hypot(x - x0, y - y0), da = fatto
+    fatto += l
+    if (!l) return ''
+    const g = \`x:\${r(x0)} y:\${r(y0)} l:\${r(l)} a:\${r((Math.atan2(y - y0, x - x0) * 180) / Math.PI)} o:\${r(da % TRATTINO)} p:\${r((da + LUCE) % GIRO)}\`
+    return \`<i class="pezzo" data-g="\${g}"><i class="trattini"></i><i class="luce"></i></i>\`
+  })
+  return \`<span class="flusso mosso \${classe}">\${pezzi.join('')}<i class="capo" data-g="x:\${t.capo[0]} y:\${t.capo[1]}"></i></span>\`
 }
 // Quanto corre e quanto brilla un filo acceso: cresce coi messaggi (o le attese) di oggi su quel filo.
 const passoDi = (n) => (n >= 10 ? 3 : n >= 3 ? 2 : 1)
-// La luce è lunga 26 e ripassa ogni 118 (in unità del disegno) su ogni filo, corto o lungo: così va alla stessa
-// velocità dappertutto. Il CSS ragiona in centesimi di giro, e \`pathLength\` fa la conversione.
-const GIRO = 118
 const ACCESI = ['vivo', 'aspetta', 'finito', 'errore']
 // Una scritta accanto a un filo: con \`extra\` (azione e riquadro) si preme e risponde al mouse come il filo.
 const scritta = (x, y, t, classe = '', ancora = 'middle', extra = '') => \`<text class="arco-testo \${classe}\${/data-(apri|vai|vista)=/.test(extra) ? ' clic' : ''}\${extra ? ' sensibile' : ''}" x="\${Math.round(x)}" y="\${Math.round(y)}" text-anchor="\${ancora}"\${extra}\${extra ? ' aria-hidden="true"' : ''}>\${e(t)}</text>\`
@@ -1880,7 +1969,7 @@ function contaFigli(figli) {
  */
 function figliSvg({ lista = [], usciti = [], nati = [], spenti = [], max = 5 }, sinistra, sotto, sopra, padre) {
   const tutti = [...lista.map((f) => ({ ...f, classe: nati.includes(f.chiave) ? ' nasce' : spenti.includes(f.chiave) ? ' spegne' : '' })), ...usciti.map((f) => ({ ...f, classe: ' esce' }))]
-  if (!tutti.length) return { html: '', cassa: null }
+  if (!tutti.length) return { html: '', vivi: '', cassa: null }
   const c = contaFigli(lista)
   const mostrati = tutti.slice(0, tutti.length > max ? max - 1 : max), resto = tutti.length - mostrati.length
   const pip = (f, i) => {
@@ -1893,7 +1982,14 @@ function figliSvg({ lista = [], usciti = [], nati = [], spenti = [], max = 5 }, 
   const piu = resto ? \`<text class="figli-piu" x="\${sinistra + 9 + mostrati.length * 15}" y="\${sotto + 16}"\${info(T.figlio.moreStartedBy(plurale(resto, ...T.n.moreAgent), padre.nome), T.figlio.listedBelow)}>+\${resto}</text>\` : ''
   const lb = String(c.attivi).length * 5.6 + 8
   const bollo = c.attivi ? \`<g class="figli-n c-\${c.peggiore}"\${info(T.figlio.startedBy(plurale(c.attivi, ...T.n.agent), padre.nome), c.parole)} aria-hidden="true"><rect x="\${sinistra - 3}" y="\${sopra - 6}" width="\${lb}" height="12"/><text x="\${sinistra - 3 + lb / 2}" y="\${sopra + 3.2}" text-anchor="middle">\${c.attivi}</text></g>\` : ''
-  return { html: \`\${bollo}<g class="figli">\${mostrati.map(pip).join('')}\${piu}</g>\`, cassa: [sinistra + 4, sotto, sinistra + 14 + (mostrati.length + (resto ? 1.4 : 0)) * 15, sotto + 19] }
+  // Chi lavora pulsa, e sul suo filo scorrono i trattini: quel movimento sta nello strato dei fili (HTML, mosso
+  // dal compositore), non nell'SVG, che così resta fermo. Qui il nodino al lavoro lascia solo il contorno.
+  const vivi = mostrati.map((f, i) => {
+    if (f.stato !== 'lavoro' || f.vecchio || f.classe) return ''
+    const px = sinistra + 9 + i * 15, py = sotto + 7, tondo = f.tipo === 'sub' ? ' tondo' : ''
+    return \`<span class="figlio-v"><i class="pezzo" data-g="x:\${px + 5} y:\${sotto} l:7 a:90 o:0 p:0"><i class="trattini"></i></i><i class="lume\${tondo}" data-g="x:\${px} y:\${py}"></i><i class="pip-v\${tondo}" data-g="x:\${px} y:\${py}"></i></span>\`
+  }).join('')
+  return { html: \`\${bollo}<g class="figli">\${mostrati.map(pip).join('')}\${piu}</g>\`, vivi, cassa: [sinistra + 4, sotto, sinistra + 14 + (mostrati.length + (resto ? 1.4 : 0)) * 15, sotto + 19] }
 }
 
 function nodo({ x, y, w, h, figli = null, ora = 0, k = 'fermo', forma = 'carta', ico, id = '', nome, righe = [], classe = '', azione = '', dice = [], pillola = null, aCapo = false, bollino = null }) {
@@ -1946,20 +2042,21 @@ function disegno(f, largo, vista = {}) {
   }
   const dicePerFigli = (b) => (b.figli.length ? T.hover.startedAgents(plurale(b.figli.length, ...T.n.agent), contaFigli(b.figli).parole) : '')
   // I fili non hanno frecce: sono trattini che scorrono da chi passa il lavoro a chi lo riceve (il verso
-  // in cui è scritto \`d\`). Su un filo acceso i trattini sono i buchi di una maschera che scorre, e sotto
-  // passa una luce che li accende uno dopo l'altro, come il punto della prova 2; \`n\` (messaggi o attese
-  // di oggi) dà il passo. Un filo fermo è tratteggiato e immobile, con un quadratino su chi riceve: lo
-  // stesso quadratino compare sui fili accesi quando il CSS ferma tutto (prefers-reduced-motion).
-  // Sopra ogni filo ce n'è uno invisibile e più largo, che prende il mouse: \`extra\` porta il riquadro
-  // e, se c'è, l'azione. I fili si premono solo col mouse: da tastiera la stessa azione è sul nodo.
-  let fili = 0
+  // in cui è scritto \`d\`), e su un filo acceso una luce li percorre, come il punto della prova 2; \`n\`
+  // (messaggi o attese di oggi) dà il passo. Un filo fermo è tratteggiato e immobile, con un quadratino su
+  // chi riceve: lo stesso quadratino compare sui fili accesi quando il CSS ferma tutto (prefers-reduced-motion).
+  // I fili stanno in uno strato a sé sotto il disegno (\`sotto\` quelli fermi, in SVG; \`accesi\` gli altri, in
+  // HTML: \`filoAcceso\`), così quelli accesi passano sopra quelli fermi che fanno la stessa strada e sotto
+  // carte e scritte. Nel disegno resta, per ogni filo, il gemello invisibile e più largo che prende il mouse:
+  // \`extra\` porta il riquadro e, se c'è, l'azione. I fili si premono solo col mouse: da tastiera la stessa
+  // azione è sul nodo. \`arco\` mette il filo nel suo strato e restituisce il gemello.
+  const sotto = [], accesi = []
   const arco = (d, classe, n = 0, extra = '') => {
     const k = classe.split(' ')[0], t = tracciato(d)
-    const capo = \`<rect class="capo" x="\${t.capo[0] - 2.5}" y="\${t.capo[1] - 2.5}" width="5" height="5"/>\`
     const tocco = extra ? \`<path class="tocco\${/data-(apri|vai|vista)=/.test(extra) ? ' clic' : ''}" d="\${d}"\${extra} aria-hidden="true"/>\` : ''
-    if (!ACCESI.includes(k)) return \`<g class="flusso \${classe}"><path class="arco" d="\${d}"/>\${capo}</g>\${tocco}\`
-    const m = \`t-\${id}-\${fili++}\`
-    return \`<g class="flusso mosso \${classe} v\${k === 'vivo' || k === 'aspetta' ? passoDi(n) : 0}"><mask id="\${m}" maskUnits="userSpaceOnUse" x="\${t.x}" y="\${t.y}" width="\${t.w}" height="\${t.h}"><path class="trattini" d="\${d}"/></mask><g mask="url(#\${m})"><path class="arco" d="\${d}"/><path class="luce" d="\${d}" pathLength="\${Math.max(1, Math.round((t.lungo * 100) / GIRO))}"/></g>\${capo}</g>\${tocco}\`
+    if (ACCESI.includes(k)) accesi.push(filoAcceso(t, \`\${classe} v\${k === 'vivo' || k === 'aspetta' ? passoDi(n) : 0}\`))
+    else sotto.push(\`<g class="flusso \${classe}"><path class="arco" d="\${d}"/><rect class="capo" x="\${t.capo[0] - 2.5}" y="\${t.capo[1] - 2.5}" width="5" height="5"/></g>\`)
+    return tocco
   }
   /** Mette in fila dei nodi larghi \`w\` attorno alle ascisse volute, senza sovrapporli e senza uscire. */
   const inFila = (volute, w) => {
@@ -2084,8 +2181,9 @@ function disegno(f, largo, vista = {}) {
   const pieno = nodi.map((d) => [d.x - d.w / 2 - 2, d.y - d.h / 2 - 2, d.x + d.w / 2 + 2, d.y + d.h / 2 + 2])
   // Anche i nodini appesi sotto un bot occupano posto: una scritta non ci passa sopra.
   for (const d of nodi) {
-    const cassa = d.figli ? figliSvg(d.figli, d.x - d.w / 2, d.y + d.h / 2, d.y - d.h / 2, { nome: d.nome, ora: f.ora }).cassa : null
-    if (cassa) pieno.push(cassa)
+    const suoi = d.figli ? figliSvg(d.figli, d.x - d.w / 2, d.y + d.h / 2, d.y - d.h / 2, { nome: d.nome, ora: f.ora }) : null
+    if (suoi && suoi.cassa) pieno.push(suoi.cassa)
+    if (suoi && suoi.vivi) accesi.push(suoi.vivi)
   }
   const libera = (l) => !(cassa(l)[0] < 2 || cassa(l)[2] > W - 2) && !pieno.some((r) => tocca(cassa(l), r))
   const tenute = scritte.filter((l) => l.gruppo === 'alto')
@@ -2104,7 +2202,10 @@ function disegno(f, largo, vista = {}) {
 
 
   const etichetta = T.diagramma.ariaLabel(plurale(f.bot.length, ...T.n.otherBot), plurale(tutti.length, ...T.n.worker))
-  return \`<svg class="\${largo ? 'largo' : 'stretto'}" viewBox="0 0 \${W} \${Y.wk + A.wk / 2 + 8}" role="group" aria-label="\${e(etichetta)}">\${archi.join('')}\${tenute.map((l) => scritta(l.x, l.y, l.t, l.classe, l.ancora, l.extra)).join('')}\${nodi.map(nodo).join('')}</svg>\`
+  const taglio = largo ? 'largo' : 'stretto', H = Y.wk + A.wk / 2 + 8
+  // Lo strato dei fili viene dopo nel testo ma sta sotto (z-index): è grande quanto il disegno, e \`w\` dice al
+  // CSS quante unità del disegno ci stanno nella sua larghezza.
+  return \`<svg class="\${taglio}" viewBox="0 0 \${W} \${H}" role="group" aria-label="\${e(etichetta)}">\${archi.join('')}\${tenute.map((l) => scritta(l.x, l.y, l.t, l.classe, l.ancora, l.extra)).join('')}\${nodi.map(nodo).join('')}</svg><div class="strato \${taglio}" data-g="w:\${W}" aria-hidden="true"><svg viewBox="0 0 \${W} \${H}">\${sotto.join('')}</svg>\${accesi.join('')}</div>\`
 }
 
 /** Il diagramma nei due tagli (il CSS mostra quello adatto alla larghezza) con la sua legenda. */
@@ -2520,6 +2621,23 @@ function pianta(stanze, largo) {
   return { W, H: Math.max(...alte), stanze: messe }
 }
 
+/** Un avatar è appena entrato o sta uscendo: per quell'attimo si muove tutto intero. */
+const mossaDi = (a, dati) => (a.esce ? ' esce' : dati.entrati.includes(a.chiave) ? ' entra' : '')
+/**
+ * Quello che in un avatar si muove sempre: i tre tasti di chi scrive, la nuvoletta di chi aspetta e i pallini
+ * dei sub-agenti al lavoro. Sta nello strato HTML sopra la mappa, alle stesse misure dell'SVG (dove il CSS
+ * nasconde i suoi gemelli fermi), così lo muove il compositore e la mappa non si ridisegna.
+ * Niente per chi sta entrando o uscendo: lì resta l'SVG, fermo.
+ */
+function avatarVivo(p, dati) {
+  const { a, x, y, lato: s } = p
+  if (mossaDi(a, dati)) return ''
+  const k = chiave(a.stato), cx = x + s / 2, r = (v) => Math.round(v * 10) / 10
+  const tasti = p.seduto && k === 'lavoro' ? [0, 1, 2].map((i) => \`<i class="batte-v b\${i}" data-g="x:\${r(cx - 6 + i * 5)} y:\${r(y - 8.5)}"></i>\`).join('') : ''
+  const nuvola = k === 'aspetta' ? \`<i class="nuvola-v" data-g="x:\${r(x + s - 5)} y:\${r(y - 9)}">?</i>\` : ''
+  const sub = a.subAttivi ? Array.from({ length: Math.min(a.subAttivi, 3) }, (_, i) => \`<i class="sub-v" data-g="x:\${r(x - 7.8)} y:\${r(y + 1.2 + i * 8)}"></i>\`).join('') : ''
+  return tasti + nuvola + sub
+}
 /** Un avatar: l'icona della sessione (o il volto dal nome, per un sub-agente) in un riquadro con l'anello del colore di stato. */
 function avatar(p, stanza, id, dati) {
   const { a, x, y, lato: s } = p
@@ -2535,7 +2653,7 @@ function avatar(p, stanza, id, dati) {
   const nome = p.seduto ? \`<text class="chi" x="\${cx}" y="\${y + s + 10}" text-anchor="middle">\${e(tronca(a.nome, 9))}</text>\` : ''
   const tipo = a.bot ? T.bot.tag : a.agente || T.ufficio.agent
   const dice = [\`\${a.nome} · \${tipo}\`, a.esce ? T.figlio.gone : daQuanto(a, dati.ora), a.stato === 'aspetta te' && a.domanda ? a.domanda : a.dettaglio, a.padre ? T.ufficio.of(a.padre) : '', a.subAttivi ? plurale(a.subAttivi, ...T.n.subAgentWorking) : '', a.esce ? '' : T.hover.itsCard]
-  const mossa = a.esce ? ' esce' : dati.entrati.includes(a.chiave) ? ' entra' : ''
+  const mossa = mossaDi(a, dati)
   const presa = \`<rect class="presa" x="\${x - 3}" y="\${y - (p.seduto ? 15 : 2)}" width="\${s + 6}" height="\${s + (p.seduto ? 28 : 4)}"/>\`
   const cosaApre = \` data-scegli="\${e(a.chiave)}"\${premibile('av:' + a.chiave, T.ufficio.avatarAria(a.nome, tipo, dici(a.stato, a.statoParola), stanza.nome))}\`
   return \`<g class="avatar c-\${k}\${viva ? ' viva' : ' quieta'}\${mossa}\${dati.scelto === a.chiave ? ' scelto' : ''}"\${a.esce ? ' aria-hidden="true"' : cosaApre}\${info(dice)}>\${tavolo}<rect class="sfondo" x="\${x}" y="\${y}" width="\${s}" height="\${s}"/>\${faccia}<rect class="anello" x="\${x}" y="\${y}" width="\${s}" height="\${s}"/>\${nuvola}\${sub}\${nome}\${presa}</g>\`
@@ -2568,7 +2686,15 @@ function mappa(stanze, largo, dati) {
   }
   const impulsi = fili.map(([da, a, tono, chi, cosa]) => {
     const d = \`M\${da[0]} \${da[1]} L\${a[0]} \${a[1]}\`
-    return \`<g class="impulso \${tono}"\${info(chi, cosa)} aria-hidden="true"><path class="scia" d="\${d}"/><path class="luce-m" d="\${d}" pathLength="100"/></g>\`
+    return \`<g class="impulso \${tono}"\${info(chi, cosa)} aria-hidden="true"><path class="scia" d="\${d}"/></g>\`
+  }).join('')
+  // La luce che percorre la scia sta in uno strato HTML sopra la mappa (la muove il compositore, e l'SVG non si
+  // ridisegna): parte e arriva al bordo dei due avatar, sotto i quali prima spariva.
+  const luci = fili.map(([da, a, tono]) => {
+    const l = Math.hypot(a[0] - da[0], a[1] - da[1]), bordo = Math.min(13, l / 4), r = (v) => Math.round(v * 10) / 10
+    if (!l) return ''
+    const x = da[0] + ((a[0] - da[0]) / l) * bordo, y = da[1] + ((a[1] - da[1]) / l) * bordo
+    return \`<i class="pezzo impulso-v \${tono}" data-g="x:\${r(x)} y:\${r(y)} l:\${r(l - 2 * bordo)} a:\${r((Math.atan2(a[1] - da[1], a[0] - da[0]) * 180) / Math.PI)}"><i class="punto"></i></i>\`
   }).join('')
   const stanza = (st, n) => {
     const porta = st.x + st.w / 2
@@ -2576,8 +2702,9 @@ function mappa(stanze, largo, dati) {
     return \`<g class="stanza-m\${st.posti.some((p) => SVEGLIO(p.a)) ? ' viva' : ''}" data-stanza="\${e(st.nome)}"><rect class="muro" x="\${st.x}" y="\${st.y}" width="\${st.w}" height="\${st.h}"/><rect class="pavimento" x="\${st.x + 1}" y="\${st.y + 1}" width="\${st.w - 2}" height="\${st.h - 2}" fill="url(#pav-\${id})"/><path class="porta" d="M\${porta - 9} \${st.y + st.h} H\${porta + 9}"/>\${divano}<text class="nome-stanza" x="\${st.x + 6}" y="\${st.y + 13}">\${e(tronca(\`\${nn(n)} \${st.nome}\`, Math.floor((st.w - 30) / 6.9)))}</text><text class="conta-stanza" x="\${st.x + st.w - 6}" y="\${st.y + 13}" text-anchor="end">\${st.posti.filter((p) => !p.a.esce).length}</text></g>\`
   }
   const tutti = pi.stanze.flatMap((st) => st.posti.map((p) => avatar(p, st, id, dati)))
+  const vivi = pi.stanze.flatMap((st) => st.posti.map((p) => avatarVivo(p, dati))).join('')
   const quanti = pi.stanze.reduce((n, st) => n + st.posti.filter((p) => !p.a.esce).length, 0)
-  return \`<svg class="\${largo ? 'largo' : 'stretto'}" viewBox="0 0 \${pi.W} \${pi.H}" role="group" aria-label="\${e(T.ufficio.mapAria(plurale(pi.stanze.length, ...T.n.room), plurale(quanti, ...T.n.agent)))}"><defs><pattern id="pav-\${id}" width="8" height="8" patternUnits="userSpaceOnUse"><rect class="punto-p" x="3.5" y="3.5" width="1" height="1"/></pattern></defs>\${pi.stanze.map(stanza).join('')}\${impulsi}\${tutti.join('')}</svg>\`
+  return \`<svg class="\${largo ? 'largo' : 'stretto'}" viewBox="0 0 \${pi.W} \${pi.H}" role="group" aria-label="\${e(T.ufficio.mapAria(plurale(pi.stanze.length, ...T.n.room), plurale(quanti, ...T.n.agent)))}"><defs><pattern id="pav-\${id}" width="8" height="8" patternUnits="userSpaceOnUse"><rect class="punto-p" x="3.5" y="3.5" width="1" height="1"/></pattern></defs>\${pi.stanze.map(stanza).join('')}\${impulsi}\${tutti.join('')}</svg><div class="strato sopra \${largo ? 'largo' : 'stretto'}" data-g="w:\${pi.W}" aria-hidden="true">\${luci}\${vivi}</div>\`
 }
 
 /** La scheda dell'avatar scelto: chi è, cosa sta facendo, e il tasto che apre la sua sessione. */
@@ -2684,6 +2811,44 @@ const ultimo = { vista: '', fonti: '', schede: '', piede: '', tabellone: '' }
 // I numeri del tabellone all'ultimo disegno: quando uno cambia, per un attimo si accende.
 const contiPrima = new Map()
 let timerAvviso = 0
+// A pagina nascosta (un'altra scheda, la finestra ridotta a icona, lo schermo spento) non si disegna: un quadro
+// nuovo resta da parte, e al ritorno si disegna una volta.
+let nascosta = document.visibilityState === 'hidden'
+
+// L'HTML di ogni riquadro all'ultimo disegno, già letto dal browser: \`rattoppa\` lo confronta con quello nuovo.
+const modelli = new Map()
+function leggi(html) {
+  const t = document.createElement('template')
+  if (!t.content) return null
+  t.innerHTML = html
+  return t.content
+}
+/**
+ * Porta i figli di \`vivo\` (nella pagina) da \`prima\` a \`dopo\`, due letture dello stesso riquadro: dove i due
+ * modelli sono uguali il nodo vivo non si tocca (tiene quello che gli è stato messo dopo: le classi dei lampi,
+ * un <details> aperto, un'animazione a metà); dove cambia un attributo o un testo si cambia quello; dove cambia
+ * la forma si sostituisce il pezzo. Falso se \`vivo\` non ha più i figli di \`prima\`: chi chiama riscrive tutto.
+ */
+function rattoppa(vivo, prima, dopo) {
+  const a = prima.childNodes, b = dopo.childNodes, v = vivo.childNodes
+  if (v.length !== a.length || a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) {
+    const x = a[i], y = b[i], z = v[i]
+    if (x.isEqualNode(y)) continue
+    if (x.nodeName !== y.nodeName || z.nodeName !== x.nodeName) {
+      vivo.replaceChild(document.importNode(y, true), z)
+      continue
+    }
+    if (y.nodeType !== 1) {
+      z.nodeValue = y.nodeValue
+      continue
+    }
+    for (const { name, value } of y.attributes) if (x.getAttribute(name) !== value) z.setAttribute(name, value)
+    for (const { name } of x.attributes) if (!y.hasAttribute(name)) z.removeAttribute(name)
+    if (!rattoppa(z, x, y)) z.replaceChildren(...[...y.childNodes].map((n) => document.importNode(n, true)))
+  }
+  return true
+}
 
 function metti(el, html, chiave) {
   // Ridisegna solo se cambia: uno scorrimento o un fuoco non saltano a ogni giro.
@@ -2693,14 +2858,39 @@ function metti(el, html, chiave) {
   // e il fuoco della tastiera, ritrovati per chiave.
   const scorsi = [...el.querySelectorAll('[data-scorre]')].map((r) => [r.dataset.scorre, r.scrollTop])
   const fuoco = el.contains(document.activeElement) ? document.activeElement.dataset.k : ''
-  el.innerHTML = html
+  // Si toccano solo i nodi cambiati: quelli uguali restano dove sono, con le loro animazioni in corso. Se il
+  // riquadro non è più quello dell'ultimo disegno (o il browser non ha <template>), si riscrive per intero.
+  const nuovo = leggi(html), vecchio = modelli.get(chiave)
+  if (!nuovo || !vecchio || !rattoppa(el, vecchio, nuovo)) el.innerHTML = html
+  if (nuovo) modelli.set(chiave, nuovo)
+  else modelli.delete(chiave)
   for (const [nome, alto] of scorsi) for (const r of el.querySelectorAll('[data-scorre]')) if (r.dataset.scorre === nome) r.scrollTop = alto
   if (fuoco) [...el.querySelectorAll('[data-k]')].find((x) => x.dataset.k === fuoco && x.getClientRects().length)?.focus({ preventScroll: true })
   if (chiave === 'vista') nascondiFumetto()
+  misura(el)
+}
+
+/**
+ * Le misure che viste.js scrive in \`data-g\` («x:12 y:40 l:230») diventano variabili del CSS (--x, --y, --l)
+ * sull'elemento: la pagina non ammette \`style=\` nell'HTML (style-src 'self'), ma da qui si può.
+ * Servono ai fili accesi del diagramma e a quello che si muove sulla mappa dell'Office, strisce HTML messe e
+ * girate dal CSS.
+ */
+const misurati = new WeakMap()
+function misura(el) {
+  for (const p of el.querySelectorAll('[data-g]')) {
+    const g = p.dataset.g
+    if (misurati.get(p) === g) continue
+    misurati.set(p, g)
+    for (const coppia of g.split(' ')) {
+      const [nome, valore] = coppia.split(':')
+      if (/^[a-z]+$/.test(nome) && /^-?[\\d.]+$/.test(valore)) p.style.setProperty('--' + nome, valore)
+    }
+  }
 }
 
 function disegna() {
-  if (!quadro) return
+  if (!quadro || nascosta) return
   const ora = Date.now()
   metti($('fonti'), V.fonti(quadro), 'fonti')
   metti(
@@ -2716,7 +2906,11 @@ function disegna() {
     const prima = contiPrima.get(el.dataset.conta)
     contiPrima.set(el.dataset.conta, el.textContent)
     // Il numero è cambiato: una piccola animazione (il CSS la spegne con «riduci movimento»).
-    if (prima !== undefined && prima !== el.textContent && !fermo) el.classList.add(Number(el.textContent) > Number(prima) ? 'sale' : 'scende')
+    if (prima === undefined || prima === el.textContent || fermo) continue
+    // Il nodo può essere quello di prima, con la classe dell'ultima volta: si toglie e si rimette, così riparte.
+    el.classList.remove('sale', 'scende')
+    void el.offsetWidth
+    el.classList.add(Number(el.textContent) > Number(prima) ? 'sale' : 'scende')
   }
   metti($('vista'), VISTE[vista](quadro, ora, { ...scelte, chiuse: scelte.chiuse || [], nati: [...mosse.nati.keys()], spenti: [...mosse.spenti.keys()], usciti: mosse.usciti, entrati: [...mosse.entrati.keys()], partiti: mosse.partiti }), 'vista')
 }
@@ -3011,22 +3205,34 @@ document.addEventListener('focusin', (evento) => {
 document.addEventListener('focusout', nascondiFumetto)
 addEventListener('scroll', nascondiFumetto, { passive: true })
 
-// «da 4 min», «per 15 h»: si aggiornano da soli, senza un quadro nuovo.
-setInterval(disegna, 30_000)
-
-// L'orologio in fondo, e il segno di chi lavora che gira (/ - \\ |). Fermo con «riduci movimento».
+// L'orologio in fondo. Il segno di chi lavora che gira (/ - \\ |) lo fa il CSS (\`.gira\`), e con «riduci movimento»
+// resta fermo.
 const orologio = () => {
   $('orol').textContent = new Date().toTimeString().slice(0, 8)
 }
+// I due timer della pagina: l'orologio, e ogni mezzo minuto un ridisegno («da 4 min», «per 15 h» si aggiornano
+// da soli, senza un quadro nuovo). Girano solo a pagina visibile.
+let timer = []
+function avviaTimer() {
+  fermaTimer()
+  timer = [setInterval(orologio, 1000), setInterval(disegna, 30_000)]
+}
+function fermaTimer() {
+  for (const t of timer) clearInterval(t)
+  timer = []
+}
+function cambiaVisibilita() {
+  nascosta = document.visibilityState === 'hidden'
+  document.documentElement.classList.toggle('nascosta', nascosta)
+  if (nascosta) return fermaTimer()
+  avviaTimer()
+  orologio()
+  disegna()
+}
+document.addEventListener('visibilitychange', cambiaVisibilita)
 orologio()
-setInterval(orologio, 1000)
-const GIRO = ['/', '-', '\\\\', '|']
-let tic = 0
-setInterval(() => {
-  if (fermo) return
-  const g = GIRO[++tic % 4]
-  for (const el of document.querySelectorAll('.gira')) el.textContent = g
-}, 140)
+if (!nascosta) avviaTimer()
+document.documentElement.classList.toggle('nascosta', nascosta)
 
 // Il pannello si apre sempre sulla Panoramica: il diagramma dei flussi è la prima cosa che si vede.
 // PromptOps risponde a «ready» col primo quadro.

@@ -92,3 +92,5 @@ Method names and return shapes: [HTML panel contract](https://github.com/shellon
 ## Credits
 
 The panel (design, views, diagram, office map, pixel faces and texts) comes from [Regia for Orca](https://github.com/cryptosecco/orca-regia-plugin) by cryptosecco, MIT. What changed for PromptOps: the model is built from PromptOps sessions instead of Orca's bots, items and mail; the sandbox room, the audit, the paired servers, the context view, pull requests and the orchestrator bot are gone, because PromptOps has none of them.
+
+The panel follows Regia for Orca 0.9.3. From 0.9.3 it takes the lighter drawing: lit wires and the Office's keys, bubbles, sub-agent dots and message lights moved to an HTML layer animated with transforms, the spinner drawn by CSS, a redraw that only touches what changed, and no timers or redraws while the page is hidden. The paired-server mark and the pictures of server bots are left out, for the same reason as above.
